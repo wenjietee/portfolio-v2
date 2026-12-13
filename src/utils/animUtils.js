@@ -2,17 +2,18 @@ import { gsap } from 'gsap';
 import SplitType from 'split-type';
 
 export const animateNavText = (event) => {
-    new SplitType(event.target);
+    // Only animate the letters of the hovered link, not every .char on the page
+    const { chars } = new SplitType(event.target);
     const timeline = gsap.timeline();
     timeline
-        .to('.char', {
+        .to(chars, {
             x: 100,
             stagger: 0,
             delay: 0.05,
             duration: 0.1,
             ease: 'sine.out',
         })
-        .from('.char', {
+        .from(chars, {
             x: -20,
             stagger: 0.05,
             delay: 0,

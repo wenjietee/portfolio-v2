@@ -2,92 +2,73 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 
 const canvasRef = ref(null);
-const points = ref([]);
 
-const ctx = ref(null);
+// Plain (non-reactive) state: this changes every frame and nothing in the template reads it
+let ctx = null;
+let points = [];
+let hue = Math.floor(Math.random() * 360);
+let isDrawing = false;
+let frameId = null;
 
-const initCanvas = () => {
+const MAX_AGE = 15;
+
+// Resizing a canvas resets its context state, so stroke settings are re-applied every time
+const sizeCanvas = () => {
     const canvas = canvasRef.value;
+    if (!canvas) return;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    ctx.value = canvas.getContext('2d');
-    ctx.value.lineWidth = 20;
-    ctx.value.lineJoin = "round";
-    ctx.value.lineCap = 'round';
-};
-let hue = Math.floor(Math.random() * 360)
-const addPoint = (x, y) => {
-    points.value.push({ x, y, age: 0 });
+    ctx = canvas.getContext('2d');
+    ctx.lineWidth = 20;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
 };
 
-
-let isDrawing = false
 const draw = () => {
+    if (ctx) {
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
-    if (!ctx.value) return;
+        points = points.filter((point) => ++point.age <= MAX_AGE);
 
-    // Clear canvas
-    ctx.value.clearRect(0, 0, window.innerWidth, window.innerHeight);
-
-    // Update and draw points
-    for (let i = 0; i < points.value.length; i++) {
-        const point = points.value[i];
-        point.age++;
-
-        // Remove old points
-        if (point.age > 15) {
-            points.value.splice(i, 1);
-            i--;
-            continue;
-        }
-
-        // Draw line between points
-        if (i > 0) {
-            const prevPoint = points.value[i - 1];
-            ctx.value.beginPath();
-            ctx.value.moveTo(prevPoint.x, prevPoint.y);
-            ctx.value.lineTo(point.x, point.y);
-            ctx.value.strokeStyle = `hsl(${hue},100%,50%)`;
-            ctx.value.stroke();
-
+        for (let i = 1; i < points.length; i++) {
+            const prevPoint = points[i - 1];
+            const point = points[i];
+            ctx.beginPath();
+            ctx.moveTo(prevPoint.x, prevPoint.y);
+            ctx.lineTo(point.x, point.y);
+            ctx.strokeStyle = `hsl(${hue},100%,50%)`;
+            ctx.stroke();
         }
     }
 
-    requestAnimationFrame(draw);
-
+    frameId = requestAnimationFrame(draw);
 };
 
-
+const handleMouseDown = () => { isDrawing = true; };
+const handleMouseUp = () => { isDrawing = false; };
 
 const handleMouseMove = (e) => {
-    if (isDrawing) {
-        addPoint(e.clientX, e.clientY);
-        hue++
-    }
-
+    if (!isDrawing) return;
+    points.push({ x: e.clientX, y: e.clientY, age: 0 });
+    hue++;
 };
-
-const handleResize = () => {
-    if (!canvasRef.value) return;
-    canvasRef.value.width = window.innerWidth;
-    canvasRef.value.height = window.innerHeight;
-};
-
 
 onMounted(() => {
-    initCanvas();
-
+    sizeCanvas();
     draw();
 
-    window.addEventListener('mousedown', () => { isDrawing = true; });
-    window.addEventListener('mouseup', () => { isDrawing = false; });
+    window.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mouseup', handleMouseUp);
     window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', sizeCanvas);
 });
 
 onBeforeUnmount(() => {
+    cancelAnimationFrame(frameId);
+    window.removeEventListener('mousedown', handleMouseDown);
+    window.removeEventListener('mouseup', handleMouseUp);
     window.removeEventListener('mousemove', handleMouseMove);
-    window.removeEventListener('resize', handleResize);
+    window.removeEventListener('resize', sizeCanvas);
 });
 </script>
 

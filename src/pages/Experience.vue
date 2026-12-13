@@ -22,9 +22,10 @@ const props = defineProps({
                 Journey</div>
 
             <div class="col-12 accordion-container">
-                <Accordion class="accordion" v-for="(exp, index) in experience" :value="['0']"
-                    expandIcon="pi pi-chevron-down" collapseIcon="pi pi-chevron-up" multiple lazy>
-                    <AccordionPanel class="accordion-panel" :value="index" @click="animateExpSection">
+                <Accordion class="accordion" :value="['0']" expandIcon="pi pi-chevron-down"
+                    collapseIcon="pi pi-chevron-up" multiple lazy>
+                    <AccordionPanel v-for="(exp, index) in experience" :key="exp.company" class="accordion-panel"
+                        :value="String(index)" @click="animateExpSection">
                         <AccordionHeader class="accordion-header grid">
                             <i class="pi pi-bullseye"></i>
                             <div class="col-6 text-left">{{ exp.name }} · {{ exp.company }}</div>

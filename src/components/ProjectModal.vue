@@ -28,14 +28,14 @@ const visible = defineModel("visible")
                     <div class="col-12 text-left project-label">{{ project.description }}</div>
                     <div class="col-6">
                         <div class="flex flex-wrap align-items-start gap-2">
-                            <div>
-                                <a class="project-link" v-if="project.repo" :href="project.repo" target="_blank">
+                            <div v-if="project.repo">
+                                <a class="project-link" :href="project.repo" target="_blank" rel="noopener">
                                     GITHUB
                                 </a>
                             </div>
-                            ·
-                            <div>
-                                <a class=" project-link" v-if="project.url" :href="project.url" target="_blank">
+                            <span v-if="project.repo && project.url">·</span>
+                            <div v-if="project.url">
+                                <a class="project-link" :href="project.url" target="_blank" rel="noopener">
                                     VIEW <i class="text-left pi pi-external-link"></i>
                                 </a>
                             </div>

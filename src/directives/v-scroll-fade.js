@@ -18,6 +18,7 @@ export default {
             stagger,
             scrollTrigger: {
                 trigger: el,
+                start,
                 toggleActions: 'play none none none',
             },
         });

@@ -21,7 +21,7 @@ const props = defineProps({
                 </div>
             </div>
             <div class="xl:col-6 lg:col-12 md:col-12 sm:col-12">
-                <TranslateLayer speed="0.8">
+                <TranslateLayer :speed="0.8">
                     <PerspectiveLayer>
                         <img :src="about.portrait" alt="profile" class="img-cover" id="profile-pic" />
                     </PerspectiveLayer>

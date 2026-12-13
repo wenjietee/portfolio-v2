@@ -42,7 +42,7 @@ const toggle = (event) => {
 <template>
     <nav class="navbar lowercase ">
         <div class="hamburger-menu">
-            <button type="button" class="cursor-point hamburger" @click="toggle" aria-haspopup="true"
+            <button type="button" class="cursor-pointer hamburger" @click="toggle" aria-haspopup="true"
                 aria-controls="overlay_menu">
                 <i class="pi pi-bars"></i>
             </button>
