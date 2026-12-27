@@ -1,16 +1,11 @@
 <script setup>
-import { useBrush, BRUSH_COLORS } from '../composables/useBrush';
+import { useBrush } from '../composables/useBrush';
 
 const { brush, toggle } = useBrush();
 </script>
 
 <template>
-    <div class="brush-widget" :class="{ 'is-on': brush.on }">
-        <div v-if="brush.on" class="brush-colors" role="group" aria-label="Brush colour">
-            <button v-for="(color, index) in BRUSH_COLORS" :key="color.name" type="button" class="brush-color"
-                :aria-label="color.name" :aria-pressed="brush.color === index"
-                :style="{ '--swatch': `hsl(${color.h}, ${color.s}%, ${color.l}%)` }" @click="brush.color = index" />
-        </div>
+    <div class="brush-widget">
         <button type="button" class="brush-toggle" aria-label="Paintbrush" :aria-pressed="brush.on"
             :title="brush.on ? 'Put the brush down' : 'Pick up the brush'" @click="toggle">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"

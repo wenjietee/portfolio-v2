@@ -1,19 +1,13 @@
 import { reactive } from 'vue';
 
-export const BRUSH_COLORS = [
-    { name: 'Coral', h: 0, s: 100, l: 71 },
-    { name: 'Mint', h: 160, s: 42, l: 70 },
-    { name: 'Yellow', h: 40, s: 100, l: 75 },
-];
-
 // Shared by the splash words, the floating widget and the canvas
 const brush = reactive({
     on: false,
-    mode: 'art', // 'art' paints, 'code' leaves a trail of symbols
-    color: 0,
+    mode: 'art', // 'art' draws ink, 'code' throws off symbols
+    tried: { art: false, code: false }, // hides the drag hint once it has done its job
 });
 
-// The widget always picks up the paintbrush
+// The widget always picks up the brush pen
 const toggle = () => {
     if (!brush.on) brush.mode = 'art';
     brush.on = !brush.on;

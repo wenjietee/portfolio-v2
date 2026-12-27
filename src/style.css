@@ -216,8 +216,23 @@ main > .page-width {
 .splash-word {
     letter-spacing: inherit;
     line-height: 1;
-    border-bottom: 0.05em dotted currentColor;
     transition: color 0.2s;
+}
+
+/* The inner span moves, so the hover area itself stays put */
+.splash-word > span {
+    display: inline-block;
+}
+
+.splash-word:hover > span,
+.splash-word:focus-visible > span {
+    animation: bop 0.38s cubic-bezier(0.3, 0, 0.4, 1) infinite alternate;
+}
+
+@keyframes bop {
+    to {
+        transform: translateY(-0.09em);
+    }
 }
 
 .splash-word.is-art:hover,
@@ -230,10 +245,6 @@ main > .page-width {
     color: var(--accent-2);
 }
 
-.splash-word[aria-pressed='true'] {
-    border-bottom-style: solid;
-}
-
 .splash-title {
     margin-top: 1.5rem;
     font-size: clamp(1.5rem, 4vw, 2.75rem);
@@ -242,8 +253,55 @@ main > .page-width {
 }
 
 .splash-hint {
-    margin-top: 2.5rem;
-    color: var(--text-muted);
+    /* Holds its space so nothing jumps when the hint comes and goes */
+    display: grid;
+    height: 6.5rem;
+    margin-top: 1.5rem;
+    pointer-events: none;
+}
+
+.drag-hint {
+    grid-area: 1 / 1;
+    height: 100%;
+    overflow: visible;
+}
+
+.drag-hint-ink,
+.drag-hint-line,
+.drag-hint-body {
+    fill: none;
+    stroke: var(--text-color);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.drag-hint-ink {
+    stroke: var(--text-strong);
+    stroke-width: 5;
+}
+
+.drag-hint-body {
+    fill: var(--bg-color);
+}
+
+.drag-hint-button {
+    fill: var(--text-strong);
+}
+
+.drag-hint-symbol {
+    fill: var(--text-strong);
+    font: 600 14px ui-monospace, Consolas, monospace;
+    text-anchor: middle;
+}
+
+.hint-enter-active,
+.hint-leave-active {
+    transition: opacity 0.4s;
+}
+
+.hint-enter-from,
+.hint-leave-to {
+    opacity: 0;
 }
 
 /* About */
@@ -566,9 +624,6 @@ button.project-card:hover .project-caption {
     right: max(1.25rem, env(safe-area-inset-right));
     bottom: max(1.25rem, env(safe-area-inset-bottom));
     z-index: 950;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
     padding: 0.3rem;
     border-radius: 2rem;
     background: var(--surface);
@@ -591,32 +646,7 @@ button.project-card:hover .project-caption {
 
 .brush-toggle[aria-pressed='true'] {
     color: var(--bg-color);
-    background: var(--accent-1);
-}
-
-.brush-colors {
-    display: flex;
-    padding-left: 0.4rem;
-}
-
-.brush-color {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.75rem;
-}
-
-.brush-color::before {
-    content: '';
-    width: 1.35rem;
-    height: 1.35rem;
-    border-radius: 50%;
-    background: var(--swatch);
-}
-
-.brush-color[aria-pressed='true']::before {
-    outline: 2px solid var(--text-strong);
-    outline-offset: 3px;
+    background: var(--text-strong);
 }
 
 /* Responsive */
@@ -679,6 +709,6 @@ button.project-card:hover .project-caption {
     *::before,
     *::after {
         transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
+        animation: none !important;
     }
 }

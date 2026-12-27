@@ -1,20 +1,28 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
-import { useBrush, BRUSH_COLORS } from '../composables/useBrush';
-import { Stroke } from '../utils/paint';
+import { useBrush } from '../composables/useBrush';
+import { InkStroke } from '../utils/ink';
+import { burst, drawSymbols } from '../utils/symbols';
+import { prefersReducedMotion } from '../utils/motion';
 
 const { brush } = useBrush();
 const canvasRef = ref(null);
 
-const DRY_TIME = 1600; // how long finished paint stays, in ms
+const INK = '#ece9e1';
+const DRY_TIME = 1600; // how long finished ink stays, in ms
 const FADE_TIME = 900;
 const MAX_STROKES = 6;
+const BURST_GAP = 22; // px dragged between bursts
+const MAX_SYMBOLS = 240;
 
 let ctx = null;
 let ratio = 1;
 let strokes = [];
-let current = null;
+let symbols = [];
+let current = null; // the ink stroke being drawn
+let burstFrom = null; // where the last burst happened, while dragging in code mode
 let frameId = null;
+let lastFrame = 0;
 
 const sizeCanvas = () => {
     const canvas = canvasRef.value;
@@ -23,49 +31,77 @@ const sizeCanvas = () => {
     canvas.height = window.innerHeight * ratio;
     ctx = canvas.getContext('2d');
     strokes = [];
+    symbols = [];
     current = null;
+    burstFrom = null;
 };
 
 const render = (now) => {
-    ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
-    strokes = strokes.filter((stroke) => !stroke.endedAt || now - stroke.endedAt < DRY_TIME + FADE_TIME);
+    const elapsed = Math.min(now - lastFrame, 50);
+    lastFrame = now;
 
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
+
+    strokes = strokes.filter((stroke) => !stroke.endedAt || now - stroke.endedAt < DRY_TIME + FADE_TIME);
     for (const stroke of strokes) {
         const fading = stroke.endedAt ? now - stroke.endedAt - DRY_TIME : 0;
         ctx.globalAlpha = 1 - Math.max(0, fading) / FADE_TIME;
         ctx.drawImage(stroke.canvas, 0, 0);
     }
 
-    // Only keep animating while there is paint on screen
-    frameId = strokes.length ? requestAnimationFrame(render) : null;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    symbols = drawSymbols(ctx, symbols, elapsed, INK);
+
+    // Only keep animating while there is something on screen
+    frameId = strokes.length || symbols.length ? requestAnimationFrame(render) : null;
+};
+
+const wake = () => {
+    if (frameId !== null) return;
+    lastFrame = performance.now();
+    frameId = requestAnimationFrame(render);
+};
+
+const addBurst = (x, y, count) => {
+    symbols = [...symbols, ...burst(x, y, count, { still: prefersReducedMotion() })].slice(-MAX_SYMBOLS);
+    burstFrom = { x, y };
+    wake();
 };
 
 const start = (e) => {
     if (!brush.on || e.button !== 0 || !e.isPrimary) return;
     if (e.target.closest?.('a, button, [role="dialog"], .p-dialog-mask, .p-menu')) return;
 
+    if (brush.mode === 'code') {
+        addBurst(e.clientX, e.clientY, 16);
+        return;
+    }
+
     const layer = document.createElement('canvas');
     layer.width = canvasRef.value.width;
     layer.height = canvasRef.value.height;
-    current = new Stroke({
-        canvas: layer,
-        ratio,
-        mode: brush.mode,
-        color: BRUSH_COLORS[brush.color],
-        x: e.clientX,
-        y: e.clientY,
-    });
+    current = new InkStroke({ canvas: layer, ratio, color: INK, x: e.clientX, y: e.clientY, time: e.timeStamp });
     strokes = [...strokes, current].slice(-MAX_STROKES);
-    frameId ??= requestAnimationFrame(render);
+    wake();
 };
 
 const move = (e) => {
-    if (current && e.isPrimary) current.moveTo(e.clientX, e.clientY);
+    if (!e.isPrimary) return;
+    if (current) {
+        current.moveTo(e.clientX, e.clientY, e.timeStamp);
+        if (current.distance > 60) brush.tried.art = true;
+    } else if (burstFrom && Math.hypot(e.clientX - burstFrom.x, e.clientY - burstFrom.y) > BURST_GAP) {
+        addBurst(e.clientX, e.clientY, 5);
+        brush.tried.code = true;
+    }
 };
 
 const stop = () => {
     current?.end(performance.now());
     current = null;
+    burstFrom = null;
 };
 
 // Text can only be highlighted while the brush is off
