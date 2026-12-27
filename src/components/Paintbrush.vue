@@ -1,77 +1,94 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { useBrush, BRUSH_COLORS } from '../composables/useBrush';
+import { Stroke } from '../utils/paint';
 
+const { brush } = useBrush();
 const canvasRef = ref(null);
 
-// Plain (non-reactive) state: this changes every frame and nothing in the template reads it
+const DRY_TIME = 1600; // how long finished paint stays, in ms
+const FADE_TIME = 900;
+const MAX_STROKES = 6;
+
 let ctx = null;
-let points = [];
-let hue = Math.floor(Math.random() * 360);
-let isDrawing = false;
+let ratio = 1;
+let strokes = [];
+let current = null;
 let frameId = null;
 
-const MAX_AGE = 15;
-
-// Resizing a canvas resets its context state, so stroke settings are re-applied every time
 const sizeCanvas = () => {
     const canvas = canvasRef.value;
-    if (!canvas) return;
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * ratio;
+    canvas.height = window.innerHeight * ratio;
     ctx = canvas.getContext('2d');
-    ctx.lineWidth = 20;
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
+    strokes = [];
+    current = null;
 };
 
-const draw = () => {
-    if (ctx) {
-        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+const render = (now) => {
+    ctx.clearRect(0, 0, canvasRef.value.width, canvasRef.value.height);
+    strokes = strokes.filter((stroke) => !stroke.endedAt || now - stroke.endedAt < DRY_TIME + FADE_TIME);
 
-        points = points.filter((point) => ++point.age <= MAX_AGE);
-
-        for (let i = 1; i < points.length; i++) {
-            const prevPoint = points[i - 1];
-            const point = points[i];
-            ctx.beginPath();
-            ctx.moveTo(prevPoint.x, prevPoint.y);
-            ctx.lineTo(point.x, point.y);
-            ctx.strokeStyle = `hsl(${hue},100%,50%)`;
-            ctx.stroke();
-        }
+    for (const stroke of strokes) {
+        const fading = stroke.endedAt ? now - stroke.endedAt - DRY_TIME : 0;
+        ctx.globalAlpha = 1 - Math.max(0, fading) / FADE_TIME;
+        ctx.drawImage(stroke.canvas, 0, 0);
     }
 
-    frameId = requestAnimationFrame(draw);
+    // Only keep animating while there is paint on screen
+    frameId = strokes.length ? requestAnimationFrame(render) : null;
 };
 
-const handleMouseDown = () => { isDrawing = true; };
-const handleMouseUp = () => { isDrawing = false; };
+const start = (e) => {
+    if (!brush.on || e.button !== 0 || !e.isPrimary) return;
+    if (e.target.closest?.('a, button, [role="dialog"], .p-dialog-mask, .p-menu')) return;
 
-const handleMouseMove = (e) => {
-    if (!isDrawing) return;
-    points.push({ x: e.clientX, y: e.clientY, age: 0 });
-    hue++;
+    const layer = document.createElement('canvas');
+    layer.width = canvasRef.value.width;
+    layer.height = canvasRef.value.height;
+    current = new Stroke({
+        canvas: layer,
+        ratio,
+        mode: brush.mode,
+        color: BRUSH_COLORS[brush.color],
+        x: e.clientX,
+        y: e.clientY,
+    });
+    strokes = [...strokes, current].slice(-MAX_STROKES);
+    frameId ??= requestAnimationFrame(render);
 };
+
+const move = (e) => {
+    if (current && e.isPrimary) current.moveTo(e.clientX, e.clientY);
+};
+
+const stop = () => {
+    current?.end(performance.now());
+    current = null;
+};
+
+// Text can only be highlighted while the brush is off
+watch(() => brush.on, (on) => {
+    document.documentElement.classList.toggle('is-painting', on);
+    if (on) window.getSelection()?.removeAllRanges();
+    else stop();
+});
+
+const listeners = { pointerdown: start, pointermove: move, pointerup: stop, pointercancel: stop, blur: stop, resize: sizeCanvas };
 
 onMounted(() => {
     sizeCanvas();
-    draw();
-
-    window.addEventListener('mousedown', handleMouseDown);
-    window.addEventListener('mouseup', handleMouseUp);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('resize', sizeCanvas);
+    for (const [name, handler] of Object.entries(listeners)) window.addEventListener(name, handler);
 });
 
 onBeforeUnmount(() => {
     cancelAnimationFrame(frameId);
-    window.removeEventListener('mousedown', handleMouseDown);
-    window.removeEventListener('mouseup', handleMouseUp);
-    window.removeEventListener('mousemove', handleMouseMove);
-    window.removeEventListener('resize', sizeCanvas);
+    document.documentElement.classList.remove('is-painting');
+    for (const [name, handler] of Object.entries(listeners)) window.removeEventListener(name, handler);
 });
 </script>
 
 <template>
-    <canvas id="draw" ref="canvasRef" style="position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;" />
+    <canvas ref="canvasRef" class="paint-canvas" aria-hidden="true" />
 </template>

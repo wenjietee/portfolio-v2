@@ -1,25 +1,22 @@
 <script setup>
-const props = defineProps({
+defineProps({
     skills: Object,
-})
+});
 </script>
 
 <template>
-
-    <div class="grid skills-container">
-        <div class="xl:col-6 sm:col-12 skills-list">
+    <div class="skills">
+        <div data-reveal>
             <h3>Tech</h3>
-            <div class="skills-about gap-2">
-                <Chip v-for="techSkill in skills.tech_skills" :label="techSkill" class="chip" />
-            </div>
+            <ul class="tags">
+                <li v-for="skill in skills.tech_skills" :key="skill" class="tag">{{ skill }}</li>
+            </ul>
         </div>
-        <div class="xl:col-6 sm:col-12 skills-list">
+        <div data-reveal>
             <h3>Art</h3>
-            <div class="skills-about gap-2">
-                <Chip v-for="artSkill in skills.art_skills" :label="artSkill" class="chip" />
-            </div>
+            <ul class="tags">
+                <li v-for="skill in skills.art_skills" :key="skill" class="tag is-art">{{ skill }}</li>
+            </ul>
         </div>
-
     </div>
-
 </template>

@@ -1,56 +1,39 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { animateTitleText, resetTitleText } from '../utils/animUtils';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 
-const props = defineProps({
-    about: Object
-})
+defineProps({
+    about: Object,
+});
 
-const currentTime = ref('')
+const currentTime = ref('');
+let timer = null;
 
 const updateTime = () => {
-    currentTime.value = new Date().toLocaleTimeString('en-US', { timeZone: 'Singapore' })
-}
-let timer = null
+    currentTime.value = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Singapore' });
+};
 
 onMounted(() => {
-    updateTime()
-    timer = setInterval(updateTime, 1000)
-})
+    updateTime();
+    timer = setInterval(updateTime, 1000);
+});
 onBeforeUnmount(() => {
-    clearInterval(timer)
-})
-
+    clearInterval(timer);
+});
 </script>
+
 <template>
-    <section id="contact">
-
-        <div class="container grid">
-            <div class="col-12 contact-divider"></div>
-            <div class="col-12 text-center lowercase title" @mouseenter="animateTitleText" @mouseleave="resetTitleText">
-                Hello
-            </div>
-
-            <div class="xl:col-3 sm:col-12 text-left grid contact-description">
-                <div class="col-12">{{ about.email }}</div>
-                <div class="col-12">{{ about.tagline }}</div>
-            </div>
-
-            <div class="xl:col-3 sm:col-12 contact-copyright">
-                {{ about.name }} © {{ new Date().getFullYear() }}
-            </div>
-            <div class="xl:col-3 sm:col-12 contact-copyright">{{ currentTime }} SGT(GMT+8)</div>
-
-            <div class="xl:col-2 sm:col-12 contact-social-container">
-                <div class="contact-social-header">Socials</div>
-                <ul class="contact-social">
-                    <li v-for="social in about.socials" :key="social.name">
-                        <a class="social-icon" target="_blank" v-if="social.url" :href="social.url">
-                            {{ social.name }}
-                        </a>
-                    </li>
-                </ul>
-            </div>
+    <footer id="contact" class="page-width">
+        <h2 class="title" data-reveal>Hello</h2>
+        <a class="contact-email" :href="`mailto:${about.email}`" data-reveal>{{ about.email }}</a>
+        <p class="contact-tagline" data-reveal>{{ about.tagline }}</p>
+        <div class="contact-footer" data-reveal>
+            <span>{{ about.name }} © {{ new Date().getFullYear() }}</span>
+            <span class="contact-time">{{ currentTime }} SGT (GMT+8)</span>
+            <ul class="contact-social">
+                <li v-for="social in about.socials" :key="social.name">
+                    <a :href="social.url" target="_blank" rel="noopener">{{ social.name }}</a>
+                </li>
+            </ul>
         </div>
-    </section>
+    </footer>
 </template>

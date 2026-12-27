@@ -4,11 +4,18 @@
         "name": "Tee Wenjie",
         "title": "Creative Full-Stack Technologist",
         "tagline": "Art x Code - I bridge the worlds of pixel and paper to bring unique experiences",
-        "description": "<h3>A Full-Stack Developer bridging the worlds of art and code.</h3><br/><br/>Inspired by games and movies, I’ve always been curious about how things work beneath the surface. That curiosity first pulled me into the world of digital art, where I spent years crafting 3D assets for simulators and terrains.<br/><br/>Along the way, I realized what excites me most is where technology and art intertwines. Writing systems that bring an idea to life, sketching visuals that spark imagination, or experimenting with how design and technology can tell a story. All I see is part of the same creative playground.<br/><br/>  Today, as a full-stack developer, I carry that same mindset: building experiences that carry a touch of craft and wonder.",
-        "portrait": "/portfolio-v2/media/portrait/profile.jpg",
+        "description": [
+            "Inspired by games and movies, I’ve always been curious about how things work beneath the surface. That curiosity first pulled me into the world of digital art, where I spent years crafting 3D assets for simulators and terrains.",
+            "Along the way, I realized what excites me most is where technology and art intertwines. Writing systems that bring an idea to life, sketching visuals that spark imagination, or experimenting with how design and technology can tell a story. All I see is part of the same creative playground.",
+            "Today, as a full-stack developer, I carry that same mindset: building experiences that carry a touch of craft and wonder."
+        ],
+        "portrait": "media/portrait/profile.webp",
         "email": "wenjiet.dev@gmail.com",
         "socials": [
-            { "name": "Github", "url": "https://github.com/wenjietee" },
+            {
+                "name": "Github",
+                "url": "https://github.com/wenjietee"
+            },
             {
                 "name": "LinkedIn",
                 "url": "https://www.linkedin.com/in/teewenjie"
@@ -34,7 +41,8 @@
             "After Effects",
             "Animation",
             "3D Modelling"
-        ]
+        ],
+        "headline": "A Full-Stack Developer bridging the worlds of art and code."
     },
     "experience": [
         {
@@ -62,7 +70,9 @@
             "company": "NTT Data Inc @ DSTA",
             "period": "2021 - 2024",
             "description": "Full-stack Typescript developer for Armed Forces Enterprise Safety Information System (ESIS) integrated with Safe Guardian Mobile Application for the SAF consolidation and analysis of Safety Incidents.",
-            "urls": ["https://services.global.ntt/en-us"],
+            "urls": [
+                "https://services.global.ntt/en-us"
+            ],
             "achievements": [
                 "\"Recognition for Excellence\" was awarded by the company for proactive leadership in organizing and advancing projects and achieving successful outcomes.",
                 "Developed and delivered Email Management features which are used across all branches of the Armed Forces enabling efficient email broadcasting for many modules residing in ESIS"
@@ -92,14 +102,22 @@
                 "Created procedural modelling scripts to build and automate processes to scale terrain production from 1km sq to 5km sq.",
                 "Initiated changes in asset workflow such as an asset management system, which led to an improvement of production time by 1/3."
             ],
-            "tech": ["3Ds Max", "Photoshop", "C++", "Unity3D", "MAXScript"]
+            "tech": [
+                "3Ds Max",
+                "Photoshop",
+                "C++",
+                "Unity3D",
+                "MAXScript"
+            ]
         },
         {
             "name": "Software Engineering Student",
             "company": "General Assembly",
             "period": "2020 - 2021",
             "description": "Building strong foundational knowledge in full-stack web development using modern stacks and frameworks.",
-            "urls": ["https://generalassemb.ly/"],
+            "urls": [
+                "https://generalassemb.ly/"
+            ],
             "achievements": [],
             "tech": [
                 "ReactJS",
@@ -115,62 +133,82 @@
     ],
     "projects": [
         {
-            "name": "COMING SOON",
-            "label": "",
-            "description": "",
-            "preview": "/portfolio-v2/media/fn/fn-login.png",
-            "images": [],
-            "repo": "",
-            "url": "",
-            "tech": []
-        },
-        {
             "name": "Food Nomad",
             "label": "Reduce",
             "description": "Food Nomad is an app that advocates the sharing of recipes, lifehacks and excess ingredients within individuals in an effort to reduce food waste.",
-            "preview": "/portfolio-v2/media/fn/fn-login.png",
+            "preview": "media/fn/fn-login.webp",
             "images": [
-                "/portfolio-v2/media/fn/fn-login.png",
-                "/portfolio-v2/media/fn/fn-app-main.png",
-                "/portfolio-v2/media/fn/fn-app-map.png"
+                "media/fn/fn-login.webp",
+                "media/fn/fn-app-main.webp",
+                "media/fn/fn-app-map.webp"
             ],
             "repo": "https://github.com/wenjietee/food-nomad",
             "url": "https://food-nomad.onrender.com/",
-            "tech": ["Express", "NodeJS", "MongoDB"]
+            "tech": [
+                "Express",
+                "NodeJS",
+                "MongoDB"
+            ]
         },
         {
             "name": "Missile Command",
             "label": "Fun",
             "description": "A browser based game inspired by the 1980 Atari arcade classic.",
-            "preview": "/portfolio-v2/media/mc/mc-2.jpg",
+            "preview": "media/mc/mc-2.jpg",
             "images": [
-                "/portfolio-v2/media/mc/mc-1.jpg",
-                "/portfolio-v2/media/mc/mc-2.jpg",
-                "/portfolio-v2/media/mc/mc-4.jpg"
+                "media/mc/mc-1.jpg",
+                "media/mc/mc-2.jpg",
+                "media/mc/mc-4.jpg"
             ],
             "repo": "https://github.com/wenjietee/missile-command",
             "url": "https://wenjietee.github.io/missile-command/",
-            "tech": ["Javascript", "HTML", "CSS"]
+            "tech": [
+                "Javascript",
+                "HTML",
+                "CSS"
+            ]
         },
         {
             "name": "What's My GST",
             "label": "Finance",
             "description": "A progressive web app (PWA) for calculating GST and service charge in Singapore.",
-            "preview": "/portfolio-v2/media/wmg/wmg-1.jpg",
-            "images": ["/portfolio-v2/media/wmg/wmg-1.jpg"],
+            "preview": "media/wmg/wmg-1.jpg",
+            "images": [
+                "media/wmg/wmg-1.jpg"
+            ],
             "repo": "https://github.com/wenjietee/whats-my-gst",
             "url": "https://wenjietee.github.io/whats-my-gst/",
-            "tech": ["JQuery", "HTML", "CSS"]
+            "tech": [
+                "JQuery",
+                "HTML",
+                "CSS"
+            ]
         },
         {
             "name": "Pokegotchi",
             "label": "Nostalgia",
             "description": "A Tamagotchi game based on Pokémon sprites.",
-            "preview": "/portfolio-v2/media/pgc/pgc-1.png",
-            "images": ["/portfolio-v2/media/pgc/pgc-1.png"],
+            "preview": "media/pgc/pgc-1.webp",
+            "images": [
+                "media/pgc/pgc-1.webp"
+            ],
             "repo": "https://github.com/wenjietee/pokegotchi",
             "url": "https://wenjietee.github.io/pokegotchi/#",
-            "tech": ["JQuery", "HTML", "CSS"]
+            "tech": [
+                "JQuery",
+                "HTML",
+                "CSS"
+            ]
+        },
+        {
+            "name": "COMING SOON",
+            "label": "",
+            "description": "",
+            "preview": "",
+            "images": [],
+            "repo": "",
+            "url": "",
+            "tech": []
         }
     ]
 }

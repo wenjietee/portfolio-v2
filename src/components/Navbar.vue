@@ -1,89 +1,50 @@
 <script setup>
-import { ref } from 'vue';
-import { animateNavText, resetNavText } from '../utils/animUtils';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import Menu from 'primevue/menu';
+import { animateNavText, resetNavText } from '../utils/animUtils';
+
+const links = [
+    { label: 'Start', url: '#home' },
+    { label: 'Bio', url: '#about' },
+    { label: 'Crafts', url: '#projects' },
+    { label: 'Journey', url: '#experience' },
+    { label: 'Hello', url: '#contact' },
+];
 
 const menu = ref();
-const items = ref([
-    {
-        items: [
-            {
-                label: 'Start',
-                url: '#home',
-            },
-            {
-                label: 'Bio',
-                url: '#about',
-            },
-            {
-                label: 'Crafts',
-                url: '#projects',
-            },
-            {
-                label: 'Journey',
-                url: '#experience',
-            },
-            {
-                label: 'Hello',
-                url: '#contact',
-            }
-        ]
-    }
-]);
+const current = ref('#home');
+let observer = null;
 
-const toggle = (event) => {
-    menu.value.toggle(event);
-};
+onMounted(() => {
+    // A section is current while it crosses the middle of the screen
+    observer = new IntersectionObserver((entries) => {
+        const entry = entries.find((item) => item.isIntersecting);
+        if (entry) current.value = `#${entry.target.id}`;
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    links.forEach(({ url }) => observer.observe(document.querySelector(url)));
+});
 
-
-
+onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-    <nav class="navbar lowercase ">
-        <div class="hamburger-menu">
-            <button type="button" class="cursor-pointer hamburger" @click="toggle" aria-haspopup="true"
-                aria-controls="overlay_menu">
-                <i class="pi pi-bars"></i>
+    <header class="navbar">
+        <nav class="navbar-inner page-width" aria-label="Main">
+            <a href="#home" class="nav-logo">wj.</a>
+            <ul class="nav-list">
+                <li v-for="link in links" :key="link.url">
+                    <a :href="link.url" class="nav-link" :aria-current="current === link.url ? 'true' : undefined"
+                        :aria-label="link.label">
+                        <span class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">{{ link.label
+                            }}</span>
+                    </a>
+                </li>
+            </ul>
+            <button type="button" class="hamburger" aria-label="Menu" aria-haspopup="true" aria-controls="overlay_menu"
+                @click="menu.toggle($event)">
+                <i class="pi pi-bars" aria-hidden="true"></i>
             </button>
-            <Menu ref="menu" id="overlay_menu" :model="items" :popup="true" />
-        </div>
-        <ul class="nav-list">
-            <li class="cursor-pointer nav-item">
-                <a href="#home">
-                    <p class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">Start</p>
-                </a>
-            </li>
-            <li class="cursor-pointer nav-item">
-                <a href="#about">
-                    <p class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">Bio</p>
-                </a>
-            </li>
-            <li class="cursor-pointer nav-item">
-                <a href="#projects">
-                    <p class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">Crafts</p>
-                </a>
-            </li>
-            <li class="cursor-pointer nav-item">
-                <a href="#experience">
-                    <p class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">Journey</p>
-                </a>
-            </li>
-            <li class="cursor-pointer nav-item">
-                <a href="#contact">
-                    <p class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">Hello</p>
-                </a>
-            </li>
-            <!-- <li class="nav-item">
-                <a href="#blog">
-                    <p class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">Blog</p>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a href="#game">
-                    <p class="nav-text" @mouseenter="animateNavText" @mouseleave="resetNavText">Game</p>
-                </a>
-            </li> -->
-        </ul>
-    </nav>
+            <Menu id="overlay_menu" ref="menu" :model="links" popup />
+        </nav>
+    </header>
 </template>

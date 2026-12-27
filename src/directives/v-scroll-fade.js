@@ -1,26 +1,30 @@
 import { gsap } from 'gsap';
-import ScrollTrigger from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from '../utils/motion';
 
-gsap.registerPlugin(ScrollTrigger);
+const observers = new WeakMap();
 
+/**
+ * Fades in each [data-reveal] child the first time it scrolls into view.
+ * Uses IntersectionObserver so it stays correct when the page height changes
+ * (for example when a Journey panel opens).
+ */
 export default {
-    mounted(el, binding) {
-        const { duration, x, y, start, ease, stagger } = binding.value || {};
+    mounted(el) {
+        if (prefersReducedMotion()) return;
 
-        const nestedElements = el.querySelectorAll('*');
+        const items = el.querySelectorAll('[data-reveal]');
+        gsap.set(items, { opacity: 0, y: 24 });
 
-        gsap.from(nestedElements, {
-            opacity: 0,
-            x,
-            y,
-            duration,
-            ease,
-            stagger,
-            scrollTrigger: {
-                trigger: el,
-                start,
-                toggleActions: 'play none none none',
-            },
+        const observer = new IntersectionObserver((entries) => {
+            const visible = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
+            if (!visible.length) return;
+            visible.forEach((item) => observer.unobserve(item));
+            gsap.to(visible, { opacity: 1, y: 0, duration: 0.7, stagger: 0.08, ease: 'power2.out', clearProps: 'opacity,transform' });
         });
+        items.forEach((item) => observer.observe(item));
+        observers.set(el, observer);
+    },
+    unmounted(el) {
+        observers.get(el)?.disconnect();
     },
 };
