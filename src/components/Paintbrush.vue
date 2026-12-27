@@ -4,6 +4,7 @@ import { useBrush } from '../composables/useBrush';
 import { InkStroke } from '../utils/ink';
 import { burst, drawSymbols } from '../utils/symbols';
 import { prefersReducedMotion } from '../utils/motion';
+import { isOverText } from '../utils/textUtils';
 
 const { brush } = useBrush();
 const canvasRef = ref(null);
@@ -70,9 +71,16 @@ const addBurst = (x, y, count) => {
     wake();
 };
 
+// Dragging from text highlights it, dragging from anywhere else draws.
+// The splash is a canvas first, so its headline can be drawn over.
+const isReadable = (e) =>
+    e.target instanceof Element && !e.target.closest('#home') && isOverText(e.target, e.clientX, e.clientY);
+
 const start = (e) => {
     if (!brush.on || e.button !== 0 || !e.isPrimary) return;
-    if (e.target.closest?.('a, button, [role="dialog"], .p-dialog-mask, .p-menu')) return;
+    if (e.target.closest?.('a, button, [data-no-ink], [role="dialog"], .p-dialog-mask, .p-menu')) return;
+    if (isReadable(e)) return;
+    window.getSelection()?.removeAllRanges();
 
     if (brush.mode === 'code') {
         addBurst(e.clientX, e.clientY, 16);
@@ -96,6 +104,9 @@ const move = (e) => {
         addBurst(e.clientX, e.clientY, 5);
         brush.tried.code = true;
     }
+    if (brush.on && !e.buttons) {
+        document.documentElement.classList.toggle('is-over-text', isReadable(e));
+    }
 };
 
 const stop = () => {
@@ -111,14 +122,17 @@ const cancel = () => {
     burstFrom = null;
 };
 
-// Text can only be highlighted while the brush is off
+// Keeps the browser from highlighting text or dragging images mid-stroke
+const holdSelection = (e) => {
+    if (current || burstFrom) e.preventDefault();
+};
+
 watch(() => brush.on, (on) => {
     document.documentElement.classList.toggle('is-painting', on);
-    if (on) window.getSelection()?.removeAllRanges();
-    else stop();
+    if (!on) stop();
 }, { immediate: true });
 
-const listeners = { pointerdown: start, pointermove: move, pointerup: stop, pointercancel: cancel, blur: stop, resize: sizeCanvas };
+const listeners = { pointerdown: start, pointermove: move, pointerup: stop, pointercancel: cancel, blur: stop, resize: sizeCanvas, selectstart: holdSelection, dragstart: holdSelection };
 
 onMounted(() => {
     sizeCanvas();
@@ -127,7 +141,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     cancelAnimationFrame(frameId);
-    document.documentElement.classList.remove('is-painting');
+    document.documentElement.classList.remove('is-painting', 'is-over-text');
     for (const [name, handler] of Object.entries(listeners)) window.removeEventListener(name, handler);
 });
 </script>
