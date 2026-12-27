@@ -50,12 +50,13 @@ const SYMBOLS = [
             <circle v-if="isTouch" r="10" class="drag-hint-body" />
             <!-- The left button sits on the path, so the line comes from the click -->
             <g v-else transform="translate(-6 -6)">
-                <rect width="24" height="36" rx="12" class="drag-hint-body" />
-                <path d="M12 0 A12 12 0 0 0 0 12 V14 H12 Z" class="drag-hint-button">
+                <rect width="26" height="38" rx="9" class="drag-hint-body" />
+                <path d="M13 0 H9 A9 9 0 0 0 0 9 V16 H13 Z" class="drag-hint-button">
                     <animate v-if="!still" attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.68;1"
                         dur="2.8s" repeatCount="indefinite" />
                 </path>
-                <path d="M0 14 H24 M12 0 V14" class="drag-hint-line" />
+                <path d="M0 16 H26 M13 0 V16" class="drag-hint-line" />
+                <rect x="10" y="4" width="6" height="9" rx="3" class="drag-hint-body" />
             </g>
         </g>
     </svg>
