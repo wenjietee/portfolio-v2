@@ -3,6 +3,7 @@ import Accordion from 'primevue/accordion';
 import AccordionPanel from 'primevue/accordionpanel';
 import AccordionHeader from 'primevue/accordionheader';
 import AccordionContent from 'primevue/accordioncontent';
+import PillList from '../components/PillList.vue';
 import { trimUrl } from '../utils/textUtils';
 
 defineProps({
@@ -33,9 +34,7 @@ defineProps({
                             <a v-for="url in exp.urls" :key="url" :href="url" target="_blank" rel="noopener">{{
                                 trimUrl(url) }} <i class="pi pi-external-link" aria-hidden="true"></i></a>
                         </p>
-                        <ul class="tags">
-                            <li v-for="tech in exp.tech" :key="tech" class="tag">{{ tech }}</li>
-                        </ul>
+                        <PillList :labels="exp.tech" />
                     </div>
                 </AccordionContent>
             </AccordionPanel>

@@ -1,4 +1,6 @@
 <script setup>
+import PillList from '../components/PillList.vue';
+
 defineProps({
     skills: Object,
 });
@@ -8,15 +10,11 @@ defineProps({
     <div class="skills">
         <div data-reveal>
             <h3>Tech</h3>
-            <ul class="tags">
-                <li v-for="skill in skills.tech_skills" :key="skill" class="tag">{{ skill }}</li>
-            </ul>
+            <PillList :labels="skills.tech_skills" />
         </div>
         <div data-reveal>
             <h3>Art</h3>
-            <ul class="tags">
-                <li v-for="skill in skills.art_skills" :key="skill" class="tag is-art">{{ skill }}</li>
-            </ul>
+            <PillList :labels="skills.art_skills" />
         </div>
     </div>
 </template>

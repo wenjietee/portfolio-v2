@@ -1,6 +1,7 @@
 <script setup>
 import Dialog from 'primevue/dialog';
 import Galleria from 'primevue/galleria';
+import PillList from './PillList.vue';
 import { asset } from '../utils/asset';
 
 defineProps({
@@ -25,9 +26,7 @@ const visible = defineModel('visible');
             <div class="modal-content">
                 <h3>{{ project.name }}</h3>
                 <p>{{ project.description }}</p>
-                <ul class="tags">
-                    <li v-for="tech in project.tech" :key="tech" class="tag">{{ tech }}</li>
-                </ul>
+                <PillList :labels="project.tech" />
                 <div v-if="project.url || project.repo" class="modal-links">
                     <a v-if="project.url" :href="project.url" target="_blank" rel="noopener">View project <i
                             class="pi pi-external-link" aria-hidden="true"></i></a>

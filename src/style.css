@@ -107,25 +107,6 @@ main > .page-width {
     margin-bottom: 3rem;
 }
 
-.tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-
-.tag {
-    padding: 0.15rem 0.75rem;
-    border-radius: 1rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--bg-color);
-    background: var(--accent-2);
-}
-
-.tag.is-art {
-    background: var(--accent-1);
-}
-
 /* Navbar */
 .navbar {
     position: fixed;
@@ -609,10 +590,17 @@ button.project-card:hover .project-caption {
 }
 
 .is-painting body {
-    user-select: none;
-    -webkit-user-select: none;
     touch-action: pan-y;
     cursor: crosshair;
+}
+
+.is-painting.is-over-text body {
+    cursor: text;
+}
+
+.is-painting #home {
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 .is-painting img {
