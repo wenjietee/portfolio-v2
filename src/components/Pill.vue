@@ -75,32 +75,3 @@ const kind = computed(() => (ART_SKILLS.has(props.label.toLowerCase()) ? 'art' :
     }
 }
 </style>
-
-<!-- Unscoped: these pieces are added to the end of the page by utils/pillMotion.js -->
-<style>
-.pop-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 2000;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.pop-piece,
-.pop-ring {
-    position: absolute;
-}
-
-.pop-piece {
-    font: 700 1rem / 1 ui-monospace, Consolas, monospace;
-}
-
-.pop-piece svg {
-    display: block;
-}
-
-.pop-ring {
-    border: 2px solid;
-    border-radius: 2rem;
-}
-</style>
