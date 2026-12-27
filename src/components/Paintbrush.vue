@@ -104,14 +104,21 @@ const stop = () => {
     burstFrom = null;
 };
 
+// The browser took over the gesture (a finger scrolling the page), so it was never a stroke
+const cancel = () => {
+    strokes = strokes.filter((stroke) => stroke !== current);
+    current = null;
+    burstFrom = null;
+};
+
 // Text can only be highlighted while the brush is off
 watch(() => brush.on, (on) => {
     document.documentElement.classList.toggle('is-painting', on);
     if (on) window.getSelection()?.removeAllRanges();
     else stop();
-});
+}, { immediate: true });
 
-const listeners = { pointerdown: start, pointermove: move, pointerup: stop, pointercancel: stop, blur: stop, resize: sizeCanvas };
+const listeners = { pointerdown: start, pointermove: move, pointerup: stop, pointercancel: cancel, blur: stop, resize: sizeCanvas };
 
 onMounted(() => {
     sizeCanvas();

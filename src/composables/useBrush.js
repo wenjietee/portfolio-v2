@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 
 // Shared by the splash words, the floating widget and the canvas
 const brush = reactive({
-    on: false,
+    on: true,
     mode: 'art', // 'art' draws ink, 'code' throws off symbols
     tried: { art: false, code: false }, // hides the drag hint once it has done its job
 });
