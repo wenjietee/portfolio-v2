@@ -107,70 +107,6 @@ main > .page-width {
     margin-bottom: 3rem;
 }
 
-/* Navbar */
-.navbar {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 1000;
-    background-color: var(--bg-color);
-}
-
-.navbar-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 4rem;
-}
-
-.nav-logo {
-    font-family: var(--splash-font);
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-decoration: none;
-    color: var(--text-strong);
-}
-
-.nav-list {
-    display: flex;
-    gap: 2.5rem;
-}
-
-.nav-link {
-    display: block;
-    padding-block: 0.5rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-decoration: none;
-    text-transform: lowercase;
-    border-bottom: 3px dotted transparent;
-}
-
-.nav-link[aria-current] {
-    color: var(--text-strong);
-    border-color: var(--accent-1);
-}
-
-.nav-text {
-    display: block;
-    overflow: hidden;
-}
-
-.nav-text .char {
-    color: var(--accent-1);
-}
-
-.hamburger {
-    display: none;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-right: -0.75rem;
-}
-
-.hamburger > i {
-    font-size: 1.4rem;
-}
-
 /* Splash */
 .splash-stage {
     min-height: 100vh;
@@ -645,14 +581,6 @@ button.project-card:hover .project-caption {
 
     .title {
         margin-bottom: 2rem;
-    }
-
-    .nav-list {
-        display: none;
-    }
-
-    .hamburger {
-        display: block;
     }
 
     .about-grid,

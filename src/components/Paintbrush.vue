@@ -78,7 +78,7 @@ const isReadable = (e) =>
 
 const start = (e) => {
     if (!brush.on || e.button !== 0 || !e.isPrimary) return;
-    if (e.target.closest?.('a, button, [data-no-ink], [role="dialog"], .p-dialog-mask, .p-menu')) return;
+    if (e.target.closest?.('a, button, [data-no-ink], [role="dialog"], .p-dialog-mask')) return;
     if (isReadable(e)) return;
     window.getSelection()?.removeAllRanges();
 
