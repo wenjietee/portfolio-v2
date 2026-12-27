@@ -243,13 +243,9 @@ main > .page-width {
     margin-top: 1.5rem;
 }
 
-.about-portrait img {
-    width: 100%;
-    height: auto;
+.about-frame-canvas {
     aspect-ratio: 1;
-    object-fit: cover;
-    object-position: 50% 20%;
-    border: 2px solid var(--accent-2);
+    border: 3px dotted var(--line);
     border-radius: 10px;
 }
 
@@ -586,10 +582,6 @@ button.project-card:hover .project-caption {
     .about-grid,
     .skills {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .about-portrait {
-        order: -1;
     }
 
     .about-text {

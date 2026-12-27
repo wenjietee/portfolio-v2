@@ -2,7 +2,6 @@
 import PerspectiveLayer from '../components/PerspectiveLayer.vue';
 import TranslateLayer from '../components/TranslateLayer.vue';
 import Skills from './Skills.vue';
-import { asset } from '../utils/asset';
 
 defineProps({
     about: Object,
@@ -17,11 +16,11 @@ defineProps({
                 <h3>{{ about.headline }}</h3>
                 <p v-for="paragraph in about.description" :key="paragraph">{{ paragraph }}</p>
             </div>
-            <div class="about-portrait" data-reveal>
+            <!-- Placeholder: something fun goes in this frame -->
+            <div class="about-frame" data-reveal aria-hidden="true">
                 <TranslateLayer :speed="0.8">
                     <PerspectiveLayer>
-                        <img :src="asset(about.portrait)" :alt="`Portrait of ${about.name}`" width="1000" height="1153"
-                            loading="lazy" />
+                        <div class="about-frame-canvas"></div>
                     </PerspectiveLayer>
                 </TranslateLayer>
             </div>
